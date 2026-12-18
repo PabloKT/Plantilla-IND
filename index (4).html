@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe de cambios técnicos</title>
+<meta name="claude:search" content="Formulario web de la Oficina Técnica para redactar informes de incidencia, industrialización, POYAKE o mejora. Se rellenan la identificación, los cambios realizados con fotos y los productos acabados (PAs) afectados con su despiece, y se descarga el informe en PDF. Estética de panel tipo tablero con tarjetas crema y beige, como una ficha de cambio de ingeniería.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fef8f3;--panel:#f7ebdc;--card:#fef8f3;--stone:#e5e4db;--ink:#222427;--mut:#9e9a92;--line:#bcb3a7;--shadow:0 1px 2px rgba(34,36,39,.18),0 2px 6px rgba(34,36,39,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+input,select,textarea{font:16px/1.4 "Work Sans",system-ui,sans-serif;color:var(--ink);background:#fffdfb;border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--mut)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:var(--ink)}
+.btn{font:500 15px/1 "Work Sans",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;border:1px solid var(--ink);border-radius:3px;padding:13px 22px;min-height:46px;cursor:pointer;background:var(--ink);color:var(--bg);box-shadow:var(--shadow)}
+.ghost{background:var(--card);color:var(--ink);box-shadow:none}
+.x{font:500 14px "Work Sans",system-ui,sans-serif;background:none;border:0;color:var(--mut);min-height:44px;padding:0 8px;cursor:pointer;text-decoration:underline}
+.btn:disabled{opacity:.6;cursor:progress}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .wrap{padding-block:26px 20px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Libre Caslon Display",Georgia,serif;margin:0}
+header p{margin:8px 0 0;color:var(--mut);font-size:15px}
+.bar{background:var(--panel);border:1px solid var(--ink);border-radius:8px;box-shadow:var(--shadow);padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:28px}
+.bar .tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 18px;background:var(--bg);color:var(--mut);font-size:15px}
+.bar .acts{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Oficina Técnica - Informe de cambios</h1>
+    <p>Incidencias, industrializaciones, POYAKE y mejoras. Rellena los tres paneles y descarga el PDF.</p>
+  </div>
+</header>
+<main class="wrap">
+<div class="bar">
+  <span class="tag">Lo que escribes se queda solo en tu navegador</span>
+  <div class="acts">
+    <button type="button" class="btn ghost" id="reset">Nuevo informe</button>
+    <button type="button" class="btn dl">Descargar PDF</button>
+  </div>
+</div>
+
+<style>
+.panel{background:var(--panel);border:1.5px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);padding:18px 18px 22px;margin-bottom:28px}
+.ph{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:16px}
+.ph h2{grid-column:2;margin:0;font:600 24px/1.2 "Work Sans",sans-serif}
+.badge{grid-column:3;justify-self:end;background:var(--ink);color:var(--bg);border-radius:6px;font:500 15px/1 "Work Sans",sans-serif;padding:7px 11px;min-width:36px;text-align:center}
+.card{background:var(--card);border-radius:8px;box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.wide{grid-column:1/-1}
+.hint{font-weight:400;font-size:13px;color:var(--mut)}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="panel">
+  <div class="ph"><h2>Identificación</h2></div>
+  <div class="card grid">
+    <label>Tipo<select id="f-tipo"></select></label>
+    <label>Referencia<input id="f-ref" placeholder="INC26-0000 / 26-00000"></label>
+    <label>Responsable<input id="f-resp" placeholder="Nombre y apellidos"></label>
+    <label>Fecha de apertura<input id="f-fecha" type="date"></label>
+    <label class="wide">Descripción<textarea id="f-desc" rows="3" placeholder="Descripción breve del caso"></textarea></label>
+  </div>
+</section>
+
+<style>
+.cambio{background:var(--card);border-radius:8px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--stone);border-radius:6px;padding:6px 6px 6px 14px;margin-bottom:14px}
+.ch h3{margin:0;font:500 18px "Work Sans",sans-serif}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--stone);border:1px solid var(--line)}
+figure input{min-height:40px;padding:6px 10px}
+.drop{border:1px dashed var(--ink);border-radius:6px;align-items:center;justify-content:center;text-align:center;min-height:130px;cursor:pointer;font-weight:500;text-transform:uppercase;font-size:14px;padding:12px;background:#fffdfb}
+.drop.on{background:var(--stone)}
+.add{width:100%}
+</style>
+<section class="panel">
+  <div class="ph"><h2>Cambios realizados</h2><span class="badge" id="nC">1</span></div>
+  <div id="cambios"></div>
+  <button type="button" class="btn ghost add" id="addC">+ Añadir cambio</button>
+</section>
+
+<style>
+.parow{background:var(--card);border-radius:8px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.1fr 2fr 1.5fr .7fr 1.1fr auto;gap:10px;align-items:end;padding:14px;margin-bottom:12px}
+@media(max-width:760px){.parow{grid-template-columns:repeat(2,minmax(0,1fr))}.parow .pd{grid-column:1/-1}}
+</style>
+<section class="panel">
+  <div class="ph"><h2>PAs afectados</h2><span class="badge" id="nP">1</span></div>
+  <div id="pas"></div>
+  <button type="button" class="btn ghost add" id="addP">+ Añadir PA</button>
+</section>
+
+<style>
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:0 0 56px}
+#msg{font-size:15px;color:var(--mut);flex:1 1 260px;margin:0}
+</style>
+<div class="actions">
+  <button type="button" class="btn dl">Descargar PDF</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+{
+const TIPOS=['Incidencia','Industrialización','POYAKE','Mejora'];
+const ESTADOS=['Pendiente','Actualizado','No aplica'];
+const KEY='kettal-informe-cambios-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=s=>{if(!s)return '—';const [a,m,d]=s.split('-');return d&&m&&a?`${d}/${m}/${a}`:s};
+const newC=()=>({titulo:'',fecha:today(),por:'',desc:'',piezas:'',fotos:[]});
+const newP=()=>({pa:'',desc:'',bom:'',cambio:'',estado:'Pendiente'});
+const blank=()=>({tipo:'Industrialización',ref:'',resp:'',fecha:today(),desc:'',cambios:[newC()],pas:[newP()]});
+const FIELDS={'f-tipo':'tipo','f-ref':'ref','f-resp':'resp','f-fecha':'fecha','f-desc':'desc'};
+let S;
+const msg=t=>{$('msg').textContent=t};
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cambios&&d.pas){d.cambios.forEach(c=>c.fotos=c.fotos||[]);return d}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,cambios:S.cambios.map(c=>({...c,fotos:[]}))}))}catch(e){}}
+
+function fill(){
+  $('f-tipo').innerHTML=TIPOS.map(t=>`<option${t===S.tipo?' selected':''}>${esc(t)}</option>`).join('');
+  for(const id in FIELDS)if(id!=='f-tipo')$(id).value=S[FIELDS[id]]||'';
+}
+function rC(){
+  $('cambios').innerHTML=S.cambios.map((c,i)=>`
+  <article class="cambio">
+    <div class="ch"><h3>Cambio ${i+1}</h3>${S.cambios.length>1?`<button type="button" class="x" data-act="delC" data-i="${i}">Eliminar cambio</button>`:''}</div>
+    <div class="grid">
+      <label class="wide">Título<input data-c="${i}" data-k="titulo" value="${esc(c.titulo)}" placeholder="Ej.: Genérico de lama en PAs especiales"></label>
+      <label>Fecha<input type="date" data-c="${i}" data-k="fecha" value="${esc(c.fecha)}"></label>
+      <label>Realizado por<input data-c="${i}" data-k="por" value="${esc(c.por)}" placeholder="Nombre"></label>
+      <label class="wide">Descripción<textarea rows="3" data-c="${i}" data-k="desc" placeholder="Qué se ha cambiado y por qué">${esc(c.desc)}</textarea></label>
+      <label class="wide">Piezas / planos afectados <span class="hint">una por línea</span><textarea rows="3" data-c="${i}" data-k="piezas" placeholder="Código – descripción de la pieza o plano">${esc(c.piezas)}</textarea></label>
+    </div>
+    <div class="fotos">
+      ${c.fotos.map((f,j)=>`<figure><img src="${f.src}" alt="Foto ${j+1} del cambio ${i+1}"><input data-c="${i}" data-f="${j}" value="${esc(f.cap)}" placeholder="Pie de foto (opcional)" aria-label="Pie de foto ${j+1}"><button type="button" class="x" data-act="delF" data-i="${i}" data-j="${j}">Quitar foto</button></figure>`).join('')}
+      <label class="drop" data-drop="${i}">+ Añadir fotos<span class="hint">o arrástralas aquí</span><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-up="${i}" hidden></label>
+    </div>
+  </article>`).join('');
+  nB();
+}
+function rP(){
+  $('pas').innerHTML=S.pas.map((p,i)=>`
+  <div class="parow">
+    <label>Código PA<input data-p="${i}" data-k="pa" value="${esc(p.pa)}" placeholder="PA-XXXXX"></label>
+    <label class="pd">Descripción<input data-p="${i}" data-k="desc" value="${esc(p.desc)}" placeholder="Producto acabado"></label>
+    <label>Despiece Dynamics<input data-p="${i}" data-k="bom" value="${esc(p.bom)}" placeholder="BOM / versión"></label>
+    <label>Cambio nº<input data-p="${i}" data-k="cambio" value="${esc(p.cambio)}" placeholder="1"></label>
+    <label>Estado<select data-p="${i}" data-k="estado">${ESTADOS.map(e=>`<option${e===p.estado?' selected':''}>${esc(e)}</option>`).join('')}</select></label>
+    <button type="button" class="x" data-act="delP" data-i="${i}" aria-label="Quitar PA ${i+1}">Quitar</button>
+  </div>`).join('');
+  nB();
+}
+function all(){fill();rC();rP()}
+const nB=()=>{$('nC').textContent=S.cambios.length;$('nP').textContent=S.pas.filter(p=>p.pa||p.desc||p.bom).length||S.pas.length};
+
+function onEdit(e){
+  const t=e.target,d=t.dataset;
+  if(d.up!=null)return;
+  if(d.c!=null&&d.k)S.cambios[+d.c][d.k]=t.value;
+  else if(d.c!=null&&d.f!=null)S.cambios[+d.c].fotos[+d.f].cap=t.value;
+  else if(d.p!=null)S.pas[+d.p][d.k]=t.value;
+  else if(FIELDS[t.id])S[FIELDS[t.id]]=t.value;
+  else return;
+  save();nB();
+}
+document.addEventListener('input',onEdit);
+document.addEventListener('change',e=>{if(e.target.dataset.up!=null){addFotos(+e.target.dataset.up,e.target.files)}else onEdit(e)});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const i=+b.dataset.i;
+  if(b.dataset.act==='delC'){S.cambios.splice(i,1);rC()}
+  if(b.dataset.act==='delF'){S.cambios[i].fotos.splice(+b.dataset.j,1);rC()}
+  if(b.dataset.act==='delP'){S.pas.splice(i,1);if(!S.pas.length)S.pas.push(newP());rP()}
+  save();
+});
+$('addC').addEventListener('click',()=>{S.cambios.push(newC());rC();save();const a=document.querySelectorAll('.cambio');a[a.length-1].querySelector('input').focus()});
+$('addP').addEventListener('click',()=>{S.pas.push(newP());rP();save();const a=document.querySelectorAll('.parow');a[a.length-1].querySelector('input').focus()});
+
+let armed=null;
+$('reset').addEventListener('click',e=>{
+  if(!armed){e.target.textContent='¿Borrar todo? Pulsa otra vez';armed=setTimeout(()=>{armed=null;e.target.textContent='Nuevo informe'},4000);return}
+  clearTimeout(armed);armed=null;e.target.textContent='Nuevo informe';S=blank();all();save();msg('Formulario vacío.');scrollTo(0,0);
+});
+
+function img(file){return new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res({src:cv.toDataURL('image/jpeg',.85),w,h,cap:''})};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(file.name)};
+  im.src=u;
+})}
+async function addFotos(i,files){
+  const bad=[];
+  for(const f of files){try{S.cambios[i].fotos.push(await img(f))}catch(n){bad.push(n)}}
+  rC();
+  msg(bad.length?`No se pudo leer: ${bad.join(', ')}. Usa JPG, PNG o WebP.`:'');
+}
+document.addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('on')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest('[data-drop]');if(z)z.classList.remove('on')});
+document.addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();addFotos(+z.dataset.drop,e.dataTransfer.files)}});
+
+function pdf(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=16,CW=W-2*M,AC=[34,36,39],INK=[34,36,39],MUT=[140,134,125],RULE=[188,179,167],SAND=[247,235,220],TAUPE=[34,36,39],STONE=[229,228,219];
+  let y;
+  const need=h=>{if(y+h>H-18){doc.addPage();y=20}};
+  const sec=t=>{need(16);doc.setTextColor(...AC);doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(t,M,y);doc.setDrawColor(...TAUPE);doc.setLineWidth(.4);doc.line(M,y+2,W-M,y+2);y+=9;doc.setTextColor(...INK)};
+  const para=t=>{doc.setFont('helvetica','normal');doc.setFontSize(10);doc.splitTextToSize(t,CW).forEach(l=>{need(5);doc.text(l,M,y);y+=4.8});y+=2};
+  const titulo=S.tipo==='POYAKE'?'POYAKE':S.tipo.toLowerCase();
+
+  doc.setFillColor(...SAND);doc.rect(0,0,W,36,'F');doc.setDrawColor(...INK);doc.setLineWidth(.5);doc.line(0,36,W,36);
+  doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('KETTAL',M,11);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text('Oficina Técnica de Pabellones',W-M,11,{align:'right'});doc.setTextColor(...INK);
+  doc.setFont('times','normal');doc.setFontSize(22);doc.text(`Informe de ${titulo}`,M,23.5);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);
+  doc.text(S.ref?`Ref. ${S.ref}`:'Sin referencia',M,30.5);
+  doc.text(fmt(S.fecha),W-M,30.5,{align:'right'});
+  y=46;
+
+  sec('1. Identificación');
+  const base={margin:{left:M,right:M,top:20},theme:'grid',styles:{font:'helvetica',fontSize:9.5,cellPadding:2.4,textColor:INK,lineColor:RULE,lineWidth:.2,valign:'middle'}};
+  doc.autoTable({...base,startY:y,columnStyles:{0:{cellWidth:44,fontStyle:'bold',fillColor:SAND}},
+    body:[['Tipo',S.tipo],['Referencia',S.ref||'—'],['Responsable',S.resp||'—'],['Fecha de apertura',fmt(S.fecha)],['Descripción',S.desc||'—']]});
+  y=doc.lastAutoTable.finalY+11;
+
+  sec('2. Cambios realizados');
+  S.cambios.forEach((c,i)=>{
+    need(22);
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...INK);
+    const tl=doc.splitTextToSize(`Cambio ${i+1}${c.titulo?' – '+c.titulo:''}`,CW-6);doc.setFillColor(...STONE);doc.roundedRect(M,y-5,CW,tl.length*5+3,1.5,1.5,'F');doc.text(tl,M+3,y);y+=tl.length*5+3.5;
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);
+    doc.text([fmt(c.fecha),c.por?'Realizado por: '+c.por:''].filter(Boolean).join('   ·   '),M,y);y+=6;
+    doc.setTextColor(...INK);
+    if(c.desc.trim())para(c.desc.trim());
+    const pz=c.piezas.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(pz.length){
+      need(10);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Piezas / planos afectados',M,y);y+=5;
+      doc.setFont('helvetica','normal');
+      pz.forEach(p=>{const l=doc.splitTextToSize(p,CW-5);need(l.length*4.7);doc.text('•',M+1,y);doc.text(l,M+5,y);y+=l.length*4.7});
+      y+=2;
+    }
+    const g=6,pw=(CW-g)/2,MAXH=85;
+    for(let k=0;k<c.fotos.length;k+=2){
+      const row=c.fotos.slice(k,k+2);
+      const dims=row.map(f=>{let w=pw,h=pw*f.h/f.w;if(h>MAXH){h=MAXH;w=h*f.w/f.h}return{w,h}});
+      const rh=Math.max(...dims.map(d=>d.h))+(row.some(f=>f.cap)?6:0);
+      need(rh+3);
+      row.forEach((f,j)=>{
+        const x0=M+j*(pw+g),d=dims[j];
+        doc.addImage(f.src,'JPEG',x0+(pw-d.w)/2,y,d.w,d.h);
+        if(f.cap){doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(f.cap,pw)[0],x0,y+d.h+4);doc.setTextColor(...INK)}
+      });
+      y+=rh+4;
+    }
+    y+=5;
+    if(i<S.cambios.length-1){need(4);doc.setDrawColor(...RULE);doc.setLineWidth(.2);doc.line(M,y-2,W-M,y-2);y+=4}
+  });
+
+  y+=4;sec('3. PAs afectados');
+  const pas=S.pas.filter(p=>p.pa||p.desc||p.bom||p.cambio);
+  doc.autoTable({...base,startY:y,
+    head:[['Código PA','Descripción','Despiece Dynamics (BOM / versión)','Cambio nº','Estado']],
+    body:pas.length?pas.map(p=>[p.pa,p.desc,p.bom,p.cambio,p.estado]):[['—','','','','']],
+    headStyles:{fillColor:AC,textColor:[254,248,243],fontStyle:'bold'},
+    columnStyles:{0:{cellWidth:30},3:{cellWidth:18,halign:'center'},4:{cellWidth:24}}});
+
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){
+    doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
+    doc.text(`${S.tipo}${S.ref?' · '+S.ref:''}`,M,H-9);
+    doc.text(`Página ${p} de ${n}`,W-M,H-9,{align:'right'});
+  }
+  return doc.output('blob');
+}
+
+const fname=()=>['Informe',S.tipo,S.ref,fmt(S.fecha).replace(/\//g,'-')].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()+'.pdf';
+const dlP=(async()=>{try{return await (window.claude?.use?.('downloads')??null)}catch(e){return null}})();
+
+document.querySelectorAll('.dl').forEach(b=>b.addEventListener('click',async()=>{
+  if(!window.jspdf?.jsPDF||!window.jspdf.jsPDF.API.autoTable){msg('El generador de PDF aún se está cargando; vuelve a intentarlo en unos segundos.');return}
+  const btns=document.querySelectorAll('.dl');btns.forEach(x=>x.disabled=true);msg('Generando PDF…');
+  try{
+    const blob=pdf();
+    const dl=await dlP;
+    if(!dl){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('PDF descargado.');return}
+    await dl.save({filename:fname(),data:blob});
+    msg('PDF descargado.');
+  }catch(e){
+    const c=e&&e.code;
+    msg(c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Ya hay una descarga pendiente; espera un momento.':c==='host_unavailable'?'Esta app no puede guardar archivos. Abre la página en un navegador.':'No se pudo generar o guardar el PDF.');
+  }finally{btns.forEach(x=>x.disabled=false)}
+}));
+
+const boot=d=>{S=(d&&d.cambios&&d.pas)?d:(load()||blank());all()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
