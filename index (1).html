@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe de cambios técnicos</title>
+<meta name="claude:search" content="Formulario web para redactar informes de incidencia, industrialización, POYAKE o mejora de la Oficina Técnica de Pabellones. Se rellenan la identificación, los cambios realizados con fotos y los productos acabados (PAs) afectados con su despiece, y se descarga el informe maquetado en PDF. Es una plantilla de informe técnico o ficha de cambio de ingeniería.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e6eded);--mut:light-dark(#5b636b,#9aa8aa);--rule:light-dark(#d9dde0,#25363a);--card:light-dark(#f4f7f7,#132024);--ac:light-dark(#0b5d63,#5fc3c9);--acink:light-dark(#fff,#062326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+input,select,textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--mut)}
+.btn{font:600 15px/1 Inter,system-ui,sans-serif;border:1px solid var(--ac);border-radius:6px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--ac);color:var(--acink)}
+.ghost{background:transparent;color:var(--ac)}
+.x{font:500 14px Inter,system-ui,sans-serif;background:none;border:0;color:var(--mut);min-height:44px;padding:0 8px;cursor:pointer;text-decoration:underline}
+.btn:disabled{opacity:.6;cursor:progress}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ac);color:var(--acink)}
+header .wrap{padding-block:36px 32px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+header small{font-size:13px;opacity:.85}
+h1{font-size:clamp(32px,5.5vw,46px);margin-top:8px}
+header p{margin:10px 0 0;max-width:56ch;opacity:.9}
+header .btn{background:var(--acink);color:var(--ac);border-color:var(--acink)}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <small>KETTAL · Oficina Técnica de Pabellones</small>
+      <h1>Informe de cambios técnicos</h1>
+      <p>Rellena los tres apartados y descarga el informe en PDF. Lo que escribes se queda solo en tu navegador.</p>
+    </div>
+    <button type="button" class="btn dl">Descargar PDF</button>
+  </div>
+</header>
+
+<style>
+section{padding:32px 0;border-bottom:1px solid var(--rule)}
+h2{font-size:28px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.wide{grid-column:1/-1}
+.hint{font-weight:400;font-size:13px}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+<section>
+  <h2>1. Identificación</h2>
+  <div class="grid">
+    <label>Tipo<select id="f-tipo"></select></label>
+    <label>Referencia<input id="f-ref" placeholder="Nº de incidencia / industrialización / POYAKE"></label>
+    <label>Responsable<input id="f-resp" placeholder="Nombre y apellidos"></label>
+    <label>Fecha de apertura<input id="f-fecha" type="date"></label>
+    <label class="wide">Descripción<textarea id="f-desc" rows="3" placeholder="Descripción breve del caso"></textarea></label>
+  </div>
+</section>
+
+<style>
+.cambio{background:var(--card);border-radius:8px;padding:18px;margin-bottom:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ch h3{margin:0;font-size:18px;font-weight:600;color:var(--ac)}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--rule)}
+figure input{font-size:16px;min-height:40px;padding:6px 10px}
+.drop{border:2px dashed var(--rule);border-radius:6px;align-items:center;justify-content:center;text-align:center;min-height:130px;cursor:pointer;color:var(--ac);font-weight:600;padding:12px}
+.drop.on{border-color:var(--ac);background:var(--bg)}
+</style>
+<section>
+  <h2>2. Cambios realizados</h2>
+  <div id="cambios"></div>
+  <button type="button" class="btn ghost" id="addC">+ Añadir cambio</button>
+</section>
+
+<style>
+.parow{display:grid;grid-template-columns:1.1fr 2fr 1.5fr .7fr 1.1fr auto;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--rule)}
+.parow:first-child{padding-top:0}
+@media(max-width:720px){.parow{grid-template-columns:repeat(2,minmax(0,1fr))}.parow .pd{grid-column:1/-1}}
+#pas{margin-bottom:16px}
+</style>
+<section>
+  <h2>3. PAs afectados</h2>
+  <div id="pas"></div>
+  <button type="button" class="btn ghost" id="addP">+ Añadir PA</button>
+</section>
+
+<style>
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:28px 0 56px}
+#msg{font-size:14px;color:var(--mut);flex:1 1 260px}
+</style>
+<div class="actions">
+  <button type="button" class="btn dl">Descargar PDF</button>
+  <button type="button" class="btn ghost" id="reset">Nuevo informe</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+{
+const TIPOS=['Incidencia','Industrialización','POYAKE','Mejora'];
+const ESTADOS=['Pendiente','Actualizado','No aplica'];
+const KEY='kettal-informe-cambios-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=s=>{if(!s)return '—';const [a,m,d]=s.split('-');return d&&m&&a?`${d}/${m}/${a}`:s};
+const newC=()=>({titulo:'',fecha:today(),por:'',desc:'',piezas:'',fotos:[]});
+const newP=()=>({pa:'',desc:'',bom:'',cambio:'',estado:'Pendiente'});
+const blank=()=>({tipo:'Industrialización',ref:'',resp:'',fecha:today(),desc:'',cambios:[newC()],pas:[newP()]});
+const FIELDS={'f-tipo':'tipo','f-ref':'ref','f-resp':'resp','f-fecha':'fecha','f-desc':'desc'};
+let S;
+const msg=t=>{$('msg').textContent=t};
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cambios&&d.pas){d.cambios.forEach(c=>c.fotos=c.fotos||[]);return d}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,cambios:S.cambios.map(c=>({...c,fotos:[]}))}))}catch(e){}}
+
+function fill(){
+  $('f-tipo').innerHTML=TIPOS.map(t=>`<option${t===S.tipo?' selected':''}>${esc(t)}</option>`).join('');
+  for(const id in FIELDS)if(id!=='f-tipo')$(id).value=S[FIELDS[id]]||'';
+}
+function rC(){
+  $('cambios').innerHTML=S.cambios.map((c,i)=>`
+  <article class="cambio">
+    <div class="ch"><h3>Cambio ${i+1}</h3>${S.cambios.length>1?`<button type="button" class="x" data-act="delC" data-i="${i}">Eliminar cambio</button>`:''}</div>
+    <div class="grid">
+      <label class="wide">Título<input data-c="${i}" data-k="titulo" value="${esc(c.titulo)}" placeholder="Ej.: Genérico de lama en PAs especiales"></label>
+      <label>Fecha<input type="date" data-c="${i}" data-k="fecha" value="${esc(c.fecha)}"></label>
+      <label>Realizado por<input data-c="${i}" data-k="por" value="${esc(c.por)}" placeholder="Nombre"></label>
+      <label class="wide">Descripción<textarea rows="3" data-c="${i}" data-k="desc" placeholder="Qué se ha cambiado y por qué">${esc(c.desc)}</textarea></label>
+      <label class="wide">Piezas / planos afectados <span class="hint">una por línea</span><textarea rows="3" data-c="${i}" data-k="piezas" placeholder="Código – descripción de la pieza o plano">${esc(c.piezas)}</textarea></label>
+    </div>
+    <div class="fotos">
+      ${c.fotos.map((f,j)=>`<figure><img src="${f.src}" alt="Foto ${j+1} del cambio ${i+1}"><input data-c="${i}" data-f="${j}" value="${esc(f.cap)}" placeholder="Pie de foto (opcional)" aria-label="Pie de foto ${j+1}"><button type="button" class="x" data-act="delF" data-i="${i}" data-j="${j}">Quitar foto</button></figure>`).join('')}
+      <label class="drop" data-drop="${i}">+ Añadir fotos<span class="hint">o arrástralas aquí</span><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-up="${i}" hidden></label>
+    </div>
+  </article>`).join('');
+}
+function rP(){
+  $('pas').innerHTML=S.pas.map((p,i)=>`
+  <div class="parow">
+    <label>Código PA<input data-p="${i}" data-k="pa" value="${esc(p.pa)}" placeholder="PA-XXXXX"></label>
+    <label class="pd">Descripción<input data-p="${i}" data-k="desc" value="${esc(p.desc)}" placeholder="Producto acabado"></label>
+    <label>Despiece Dynamics<input data-p="${i}" data-k="bom" value="${esc(p.bom)}" placeholder="BOM / versión"></label>
+    <label>Cambio nº<input data-p="${i}" data-k="cambio" value="${esc(p.cambio)}" placeholder="1"></label>
+    <label>Estado<select data-p="${i}" data-k="estado">${ESTADOS.map(e=>`<option${e===p.estado?' selected':''}>${esc(e)}</option>`).join('')}</select></label>
+    <button type="button" class="x" data-act="delP" data-i="${i}" aria-label="Quitar PA ${i+1}">Quitar</button>
+  </div>`).join('');
+}
+function all(){fill();rC();rP()}
+
+function onEdit(e){
+  const t=e.target,d=t.dataset;
+  if(d.up!=null)return;
+  if(d.c!=null&&d.k)S.cambios[+d.c][d.k]=t.value;
+  else if(d.c!=null&&d.f!=null)S.cambios[+d.c].fotos[+d.f].cap=t.value;
+  else if(d.p!=null)S.pas[+d.p][d.k]=t.value;
+  else if(FIELDS[t.id])S[FIELDS[t.id]]=t.value;
+  else return;
+  save();
+}
+document.addEventListener('input',onEdit);
+document.addEventListener('change',e=>{if(e.target.dataset.up!=null){addFotos(+e.target.dataset.up,e.target.files)}else onEdit(e)});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const i=+b.dataset.i;
+  if(b.dataset.act==='delC'){S.cambios.splice(i,1);rC()}
+  if(b.dataset.act==='delF'){S.cambios[i].fotos.splice(+b.dataset.j,1);rC()}
+  if(b.dataset.act==='delP'){S.pas.splice(i,1);if(!S.pas.length)S.pas.push(newP());rP()}
+  save();
+});
+$('addC').addEventListener('click',()=>{S.cambios.push(newC());rC();save();const a=document.querySelectorAll('.cambio');a[a.length-1].querySelector('input').focus()});
+$('addP').addEventListener('click',()=>{S.pas.push(newP());rP();save();const a=document.querySelectorAll('.parow');a[a.length-1].querySelector('input').focus()});
+
+let armed=null;
+$('reset').addEventListener('click',e=>{
+  if(!armed){e.target.textContent='¿Borrar todo? Pulsa otra vez';armed=setTimeout(()=>{armed=null;e.target.textContent='Nuevo informe'},4000);return}
+  clearTimeout(armed);armed=null;e.target.textContent='Nuevo informe';S=blank();all();save();msg('Formulario vacío.');scrollTo(0,0);
+});
+
+function img(file){return new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res({src:cv.toDataURL('image/jpeg',.85),w,h,cap:''})};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(file.name)};
+  im.src=u;
+})}
+async function addFotos(i,files){
+  const bad=[];
+  for(const f of files){try{S.cambios[i].fotos.push(await img(f))}catch(n){bad.push(n)}}
+  rC();
+  msg(bad.length?`No se pudo leer: ${bad.join(', ')}. Usa JPG, PNG o WebP.`:'');
+}
+document.addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('on')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest('[data-drop]');if(z)z.classList.remove('on')});
+document.addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();addFotos(+z.dataset.drop,e.dataTransfer.files)}});
+
+function pdf(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=16,CW=W-2*M,AC=[11,93,99],INK=[20,22,26],MUT=[91,99,107],RULE=[217,221,224];
+  let y;
+  const need=h=>{if(y+h>H-18){doc.addPage();y=20}};
+  const sec=t=>{need(16);doc.setTextColor(...AC);doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(t,M,y);doc.setDrawColor(...AC);doc.setLineWidth(.4);doc.line(M,y+2,W-M,y+2);y+=9;doc.setTextColor(...INK)};
+  const para=t=>{doc.setFont('helvetica','normal');doc.setFontSize(10);doc.splitTextToSize(t,CW).forEach(l=>{need(5);doc.text(l,M,y);y+=4.8});y+=2};
+  const titulo=S.tipo==='POYAKE'?'POYAKE':S.tipo.toLowerCase();
+
+  doc.setFillColor(...AC);doc.rect(0,0,W,36,'F');
+  doc.setTextColor(255);doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text('KETTAL · Oficina Técnica de Pabellones',M,11);
+  doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text(`Informe de ${titulo}`,M,23);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);
+  doc.text(S.ref?`Ref. ${S.ref}`:'Sin referencia',M,30.5);
+  doc.text(fmt(S.fecha),W-M,30.5,{align:'right'});
+  y=46;
+
+  sec('1. Identificación');
+  const base={margin:{left:M,right:M,top:20},theme:'grid',styles:{font:'helvetica',fontSize:9.5,cellPadding:2.4,textColor:INK,lineColor:RULE,lineWidth:.2,valign:'middle'}};
+  doc.autoTable({...base,startY:y,columnStyles:{0:{cellWidth:44,fontStyle:'bold',fillColor:[240,245,245]}},
+    body:[['Tipo',S.tipo],['Referencia',S.ref||'—'],['Responsable',S.resp||'—'],['Fecha de apertura',fmt(S.fecha)],['Descripción',S.desc||'—']]});
+  y=doc.lastAutoTable.finalY+11;
+
+  sec('2. Cambios realizados');
+  S.cambios.forEach((c,i)=>{
+    need(22);
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...INK);
+    const tl=doc.splitTextToSize(`Cambio ${i+1}${c.titulo?' – '+c.titulo:''}`,CW);doc.text(tl,M,y);y+=tl.length*5+0.5;
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);
+    doc.text([fmt(c.fecha),c.por?'Realizado por: '+c.por:''].filter(Boolean).join('   ·   '),M,y);y+=6;
+    doc.setTextColor(...INK);
+    if(c.desc.trim())para(c.desc.trim());
+    const pz=c.piezas.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(pz.length){
+      need(10);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Piezas / planos afectados',M,y);y+=5;
+      doc.setFont('helvetica','normal');
+      pz.forEach(p=>{const l=doc.splitTextToSize(p,CW-5);need(l.length*4.7);doc.text('•',M+1,y);doc.text(l,M+5,y);y+=l.length*4.7});
+      y+=2;
+    }
+    const g=6,pw=(CW-g)/2,MAXH=85;
+    for(let k=0;k<c.fotos.length;k+=2){
+      const row=c.fotos.slice(k,k+2);
+      const dims=row.map(f=>{let w=pw,h=pw*f.h/f.w;if(h>MAXH){h=MAXH;w=h*f.w/f.h}return{w,h}});
+      const rh=Math.max(...dims.map(d=>d.h))+(row.some(f=>f.cap)?6:0);
+      need(rh+3);
+      row.forEach((f,j)=>{
+        const x0=M+j*(pw+g),d=dims[j];
+        doc.addImage(f.src,'JPEG',x0+(pw-d.w)/2,y,d.w,d.h);
+        if(f.cap){doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(f.cap,pw)[0],x0,y+d.h+4);doc.setTextColor(...INK)}
+      });
+      y+=rh+4;
+    }
+    y+=5;
+    if(i<S.cambios.length-1){need(4);doc.setDrawColor(...RULE);doc.setLineWidth(.2);doc.line(M,y-2,W-M,y-2);y+=4}
+  });
+
+  y+=4;sec('3. PAs afectados');
+  const pas=S.pas.filter(p=>p.pa||p.desc||p.bom||p.cambio);
+  doc.autoTable({...base,startY:y,
+    head:[['Código PA','Descripción','Despiece Dynamics (BOM / versión)','Cambio nº','Estado']],
+    body:pas.length?pas.map(p=>[p.pa,p.desc,p.bom,p.cambio,p.estado]):[['—','','','','']],
+    headStyles:{fillColor:AC,textColor:255,fontStyle:'bold'},
+    columnStyles:{0:{cellWidth:30},3:{cellWidth:18,halign:'center'},4:{cellWidth:24}}});
+
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){
+    doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
+    doc.text(`${S.tipo}${S.ref?' · '+S.ref:''}`,M,H-9);
+    doc.text(`Página ${p} de ${n}`,W-M,H-9,{align:'right'});
+  }
+  return doc.output('blob');
+}
+
+const fname=()=>['Informe',S.tipo,S.ref,fmt(S.fecha).replace(/\//g,'-')].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()+'.pdf';
+const dlP=(async()=>{try{return await (window.claude?.use?.('downloads')??null)}catch(e){return null}})();
+
+document.querySelectorAll('.dl').forEach(b=>b.addEventListener('click',async()=>{
+  if(!window.jspdf?.jsPDF||!window.jspdf.jsPDF.API.autoTable){msg('El generador de PDF aún se está cargando; vuelve a intentarlo en unos segundos.');return}
+  const btns=document.querySelectorAll('.dl');btns.forEach(x=>x.disabled=true);msg('Generando PDF…');
+  try{
+    const blob=pdf();
+    const dl=await dlP;
+    if(!dl){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('PDF descargado.');return}
+    await dl.save({filename:fname(),data:blob});
+    msg('PDF descargado.');
+  }catch(e){
+    const c=e&&e.code;
+    msg(c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Ya hay una descarga pendiente; espera un momento.':c==='host_unavailable'?'Esta app no puede guardar archivos. Abre la página en un navegador.':'No se pudo generar o guardar el PDF.');
+  }finally{btns.forEach(x=>x.disabled=false)}
+}));
+
+const boot=d=>{S=(d&&d.cambios&&d.pas)?d:(load()||blank());all()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
